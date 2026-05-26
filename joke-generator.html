@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Joke Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #999;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .joke-display {
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .joke-text {
+            color: #333;
+            font-size: 1.2em;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .joke-type {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #c33;
+            margin-bottom: 20px;
+        }
+
+        .category-select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .category-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .joke-text {
+                font-size: 1.05em;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>😂 Joke Generator</h1>
+        <p class="subtitle">Get a random joke to brighten your day!</p>
+
+        <select id="categorySelect" class="category-select">
+            <option value="any">Any Category</option>
+            <option value="general">General</option>
+            <option value="programming">Programming</option>
+            <option value="knock-knock">Knock-Knock</option>
+        </select>
+
+        <div class="joke-display" id="jokeDisplay">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Loading joke...</p>
+            </div>
+        </div>
+
+        <div id="errorMsg"></div>
+
+        <div class="buttons">
+            <button class="btn-primary" onclick="fetchJoke()">Get New Joke</button>
+            <button class="btn-secondary" onclick="copyJoke()">Copy Joke</button>
+        </div>
+
+        <div class="footer">
+            <p>Powered by <a href="https://jokeapi.dev/" target="_blank">JokeAPI</a></p>
+            <p>Refresh for more laughs! 🎉</p>
+        </div>
+    </div>
+
+    <script>
+        let currentJoke = '';
+        let currentJokeType = '';
+
+        // Fetch joke on page load
+        window.addEventListener('DOMContentLoaded', fetchJoke);
+
+        async function fetchJoke() {
+            const jokeDisplay = document.getElementById('jokeDisplay');
+            const errorMsg = document.getElementById('errorMsg');
+            const category = document.getElementById('categorySelect').value;
+
+            // Show loading state
+            jokeDisplay.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading joke...</p>
+                </div>
+            `;
+            errorMsg.innerHTML = '';
+
+            try {
+                // Build API URL based on selected category
+                let apiUrl = 'https://v2.jokeapi.dev/joke/';
+                
+                if (category === 'any') {
+                    apiUrl += 'Any';
+                } else if (category === 'programming') {
+                    apiUrl += 'Programming';
+                } else if (category === 'knock-knock') {
+                    apiUrl += 'Knock-Knock';
+                } else {
+                    apiUrl += 'General';
+                }
+
+                // Add query parameters
+                apiUrl += '?format=json';
+
+                const response = await fetch(apiUrl);
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch joke');
+                }
+
+                const data = await response.json();
+
+                // Handle the joke based on type
+                if (data.type === 'twopart') {
+                    currentJoke = `${data.setup}\n\n${data.delivery}`;
+                    currentJokeType = 'Two-Part';
+                } else {
+                    currentJoke = data.joke;
+                    currentJokeType = 'Single';
+                }
+
+                // Display the joke
+                displayJoke();
+
+            } catch (error) {
+                console.error('Error fetching joke:', error);
+                errorMsg.innerHTML = `
+                    <div class="error">
+                        <strong>Oops!</strong> Could not load a joke. Please try again.
+                    </div>
+                `;
+                jokeDisplay.innerHTML = `
+                    <div class="joke-text">
+                        😅 Why did the joke fail? Because the API was having a bad day!
+                    </div>
+                `;
+            }
+        }
+
+        function displayJoke() {
+            const jokeDisplay = document.getElementById('jokeDisplay');
+            jokeDisplay.innerHTML = `
+                <div>
+                    <div class="joke-type">${currentJokeType}</div>
+                    <div class="joke-text">${currentJoke}</div>
+                </div>
+            `;
+        }
+
+        function copyJoke() {
+            if (currentJoke) {
+                navigator.clipboard.writeText(currentJoke).then(() => {
+                    // Show feedback
+                    const btn = event.target;
+                    const originalText = btn.textContent;
+                    btn.textContent = 'Copied! ✓';
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                    }, 2000);
+                });
+            }
+        }
+
+        // Update joke when category changes
+        document.getElementById('categorySelect').addEventListener('change', fetchJoke);
+    </script>
+</body>
+</html>
